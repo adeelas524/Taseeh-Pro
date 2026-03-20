@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tasbeeh Admin Panel</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Scheherazade+New:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0A1F15;--bg2:#112B1C;--card:#152A1E;--gold:#C8A94A;--gold-l:#E8C96A;--gold-d:#8B6910;--text:#F4EDD4;--text2:#BFB080;--border:rgba(200,169,74,0.15);--green:#1A5C3A;--red:#dc2626;--gl:rgba(200,169,74,0.1)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+/* LOGIN */
+.login-screen{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px}
+.login-card{background:var(--card);border:1px solid var(--border);border-radius:24px;padding:48px;width:100%;max-width:400px;text-align:center}
+.login-logo{width:60px;height:60px;margin:0 auto 20px;display:flex;align-items:center;justify-content:center}
+.login-title{font-family:'Scheherazade New',serif;font-size:28px;color:var(--gold);margin-bottom:6px}
+.login-sub{font-size:13px;color:var(--text2);margin-bottom:32px}
+.form-g{margin-bottom:16px;text-align:left}
+.form-g label{display:block;font-size:12px;font-weight:600;color:var(--text2);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px}
+.form-g input{width:100%;padding:12px 16px;border:1.5px solid var(--border);border-radius:12px;background:rgba(255,255,255,0.05);color:var(--text);font-size:14px;outline:none;transition:border-color .2s;font-family:'Plus Jakarta Sans',sans-serif}
+.form-g input:focus{border-color:var(--gold)}
+.login-btn{width:100%;padding:13px;background:linear-gradient(135deg,var(--gold-d),var(--gold));color:var(--bg);border:none;border-radius:12px;font-size:14px;font-weight:700;cursor:pointer;transition:all .2s;font-family:'Plus Jakarta Sans',sans-serif;margin-top:8px}
+.login-btn:hover{opacity:.9;transform:translateY(-1px)}
+.login-err{color:var(--red);font-size:12px;margin-top:10px;display:none}
+/* ADMIN LAYOUT */
+.admin{display:none;min-height:100vh}
+.aside{width:240px;background:var(--bg2);border-right:1px solid var(--border);position:fixed;top:0;left:0;height:100vh;padding:24px 0;overflow-y:auto;z-index:100}
+.aside-logo{padding:0 20px 24px;border-bottom:1px solid var(--border);margin-bottom:12px;display:flex;align-items:center;gap:10px}
+.aside-logo-icon{width:36px;height:36px}
+.aside-logo-text{font-family:'Scheherazade New',serif;font-size:18px;color:var(--gold);font-weight:700}
+.aside-sub{font-size:10px;color:var(--text2);letter-spacing:.5px;text-transform:uppercase}
+.menu-grp-lbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--gold-d);padding:16px 20px 8px}
+.menu-item{display:flex;align-items:center;gap:10px;padding:10px 20px;cursor:pointer;font-size:13px;font-weight:500;color:var(--text2);transition:all .2s;border-radius:0;margin:0 8px;border-radius:10px}
+.menu-item:hover,.menu-item.on{background:var(--gl);color:var(--gold)}
+.menu-item svg{flex-shrink:0}
+.main-content{margin-left:240px;padding:32px;min-height:100vh}
+/* TOPBAR */
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px}
+.page-title{font-size:24px;font-weight:800;color:var(--text)}
+.page-sub{font-size:13px;color:var(--text2);margin-top:2px}
+.topbar-actions{display:flex;gap:10px}
+.tbtn{padding:9px 18px;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s;font-family:'Plus Jakarta Sans',sans-serif}
+.tbtn-out{background:transparent;border:1.5px solid var(--border);color:var(--text2)}
+.tbtn-out:hover{border-color:var(--gold);color:var(--gold)}
+.tbtn-gold{background:linear-gradient(135deg,var(--gold-d),var(--gold));color:var(--bg);border:none}
+.tbtn-gold:hover{opacity:.9}
+/* STATS GRID */
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:28px}
+.stat-card{background:var(--card);border:1.5px solid var(--border);border-radius:16px;padding:20px}
+.stat-card-n{font-size:28px;font-weight:900;color:var(--gold-l);font-family:'Scheherazade New',serif}
+.stat-card-l{font-size:12px;color:var(--text2);margin-top:4px;font-weight:500}
+.stat-card-ch{font-size:11px;color:var(--gold);font-weight:600;margin-top:8px}
+/* TABLE */
+.section{margin-bottom:28px}
+.section-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.section-title{font-size:16px;font-weight:700;color:var(--text)}
+.dtable{background:var(--card);border:1.5px solid var(--border);border-radius:16px;overflow:hidden}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{padding:12px 16px;text-align:left;font-size:11px;font-weight:700;color:var(--text2);letter-spacing:.5px;text-transform:uppercase;border-bottom:1px solid var(--border);background:rgba(200,169,74,0.04)}
+td{padding:14px 16px;color:var(--text);border-bottom:1px solid var(--border)}
+tr:last-child td{border:none}
+tr:hover td{background:rgba(200,169,74,0.03)}
+.badge{padding:3px 10px;border-radius:100px;font-size:11px;font-weight:700}
+.badge-g{background:var(--gl);color:var(--gold)}
+.badge-b{background:rgba(59,130,246,.15);color:#60a5fa}
+/* FORM PANEL */
+.form-panel{background:var(--card);border:1.5px solid var(--border);border-radius:16px;padding:28px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.fi{width:100%;padding:11px 14px;border:1.5px solid var(--border);border-radius:11px;background:rgba(255,255,255,0.04);color:var(--text);font-size:13px;outline:none;transition:all .2s;font-family:'Plus Jakarta Sans',sans-serif}
+.fi:focus{border-color:var(--gold)}
+.fta{min-height:90px;resize:vertical}
+.flbl{display:block;font-size:11px;font-weight:700;color:var(--text2);margin-bottom:7px;text-transform:uppercase;letter-spacing:.5px}
+.fg{margin-bottom:16px}
+.submit-btn{padding:12px 24px;background:linear-gradient(135deg,var(--gold-d),var(--gold));color:var(--bg);border:none;border-radius:12px;font-size:14px;font-weight:700;cursor:pointer;transition:all .2s;font-family:'Plus Jakarta Sans',sans-serif}
+.submit-btn:hover{opacity:.9;transform:translateY(-1px)}
+.del-btn{padding:8px 14px;background:rgba(220,38,38,.15);border:1px solid rgba(220,38,38,.3);color:#f87171;border-radius:8px;font-size:12px;cursor:pointer;transition:all .2s;font-family:'Plus Jakarta Sans',sans-serif}
+.del-btn:hover{background:rgba(220,38,38,.25)}
+/* TABS */
+.admin-tabs{display:none}
+.admin-tab{display:none}
+.admin-tab.on{display:block}
+/* ARABIC PREVIEW */
+.ar-preview{font-family:'Scheherazade New',serif;font-size:28px;color:var(--gold-l);direction:rtl;margin-top:10px;text-align:center;padding:12px;background:rgba(200,169,74,0.06);border-radius:10px}
+/* RESPONSIVE */
+@media(max-width:900px){
+  .aside{width:200px}
+  .main-content{margin-left:200px;padding:20px}
+  .stat-grid{grid-template-columns:repeat(2,1fr)}
+  .form-row{grid-template-columns:1fr}
+}
+@media(max-width:640px){
+  .aside{display:none}
+  .main-content{margin-left:0;padding:16px}
+  .stat-grid{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div class="login-screen" id="loginScreen">
+  <div class="login-card">
+    <div class="login-logo">
+      <svg viewBox="0 0 60 60" fill="none">
+        <circle cx="30" cy="30" r="28" stroke="#C8A94A" stroke-width="1.5"/>
+        <path d="M30 4 L32 18 L30 21 L28 18 Z" fill="#C8A94A" opacity=".7"/>
+        <path d="M30 56 L32 42 L30 39 L28 42 Z" fill="#C8A94A" opacity=".7"/>
+        <path d="M4 30 L18 28 L21 30 L18 32 Z" fill="#C8A94A" opacity=".7"/>
+        <path d="M56 30 L42 28 L39 30 L42 32 Z" fill="#C8A94A" opacity=".7"/>
+        <circle cx="30" cy="30" r="10" stroke="#C8A94A" stroke-width="1" fill="rgba(200,169,74,.1)"/>
+        <circle cx="30" cy="30" r="4" fill="#C8A94A"/>
+      </svg>
+    </div>
+    <div class="login-title">تسبیح Admin</div>
+    <div class="login-sub">Enter admin credentials to continue</div>
+    <div class="form-g">
+      <label>Email</label>
+      <input type="email" id="lEmail" placeholder="admin@tasbeeh.app" value="adeelas524@gmail.com">
+    </div>
+    <div class="form-g">
+      <label>Password</label>
+      <input type="password" id="lPass" placeholder="Admin password" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <button class="login-btn" onclick="doLogin()">Access Admin Panel</button>
+    <div class="login-err" id="loginErr">Invalid credentials. Please try again.</div>
+  </div>
+</div>
+
+<!-- ADMIN -->
+<div class="admin" id="adminPanel">
+  <!-- SIDEBAR -->
+  <div class="aside">
+    <div class="aside-logo">
+      <svg class="aside-logo-icon" viewBox="0 0 36 36" fill="none">
+        <circle cx="18" cy="18" r="17" stroke="#C8A94A" stroke-width="1"/>
+        <path d="M18 3 L19.5 12 L18 14 L16.5 12 Z" fill="#C8A94A" opacity=".7"/>
+        <path d="M18 33 L19.5 24 L18 22 L16.5 24 Z" fill="#C8A94A" opacity=".7"/>
+        <circle cx="18" cy="18" r="6" stroke="#C8A94A" stroke-width="0.8" fill="rgba(200,169,74,.1)"/>
+        <circle cx="18" cy="18" r="2.5" fill="#C8A94A"/>
+      </svg>
+      <div>
+        <div class="aside-logo-text">تسبیح</div>
+        <div class="aside-sub">Admin Panel</div>
+      </div>
+    </div>
+    <div class="menu-grp-lbl">Main</div>
+    <div class="menu-item on" onclick="showTab('dashboard',this)">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      Dashboard
+    </div>
+    <div class="menu-item" onclick="showTab('dhikr',this)">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      Dhikr List
+    </div>
+    <div class="menu-item" onclick="showTab('add',this)">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+      Add New Dhikr
+    </div>
+    <div class="menu-item" onclick="showTab('sessions',this)">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      Sessions
+    </div>
+    <div class="menu-grp-lbl" style="margin-top:12px">Settings</div>
+    <div class="menu-item" onclick="showTab('settings',this)">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+      Settings
+    </div>
+    <div class="menu-item" onclick="window.location.href='index.html'">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>
+      View App
+    </div>
+    <div class="menu-item" onclick="doLogout()">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      Logout
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main-content">
+
+    <!-- DASHBOARD -->
+    <div class="admin-tab on" id="tab-dashboard">
+      <div class="topbar">
+        <div><div class="page-title">Dashboard</div><div class="page-sub">Welcome back, Admin</div></div>
+        <div class="topbar-actions">
+          <button class="tbtn tbtn-out" onclick="exportData()">Export Data</button>
+          <button class="tbtn tbtn-gold" onclick="showTab('add',document.querySelector('.menu-item:nth-child(4)'))">+ Add Dhikr</button>
+        </div>
+      </div>
+      <div class="stat-grid">
+        <div class="stat-card"><div class="stat-card-n" id="ad-dhikr">5</div><div class="stat-card-l">Dhikr Types</div><div class="stat-card-ch">Default + Custom</div></div>
+        <div class="stat-card"><div class="stat-card-n" id="ad-tot">0</div><div class="stat-card-l">Total Tasbeeh</div><div class="stat-card-ch">All time</div></div>
+        <div class="stat-card"><div class="stat-card-n" id="ad-rnd">0</div><div class="stat-card-l">Rounds Completed</div><div class="stat-card-ch">Since install</div></div>
+        <div class="stat-card"><div class="stat-card-n" id="ad-sess">0</div><div class="stat-card-l">Sessions</div><div class="stat-card-ch">Total logged</div></div>
+      </div>
+      <div class="section">
+        <div class="section-h"><div class="section-title">Recent Sessions</div></div>
+        <div class="dtable">
+          <table>
+            <thead><tr><th>Dhikr</th><th>Count</th><th>Target</th><th>Date & Time</th></tr></thead>
+            <tbody id="sessTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- DHIKR LIST -->
+    <div class="admin-tab" id="tab-dhikr">
+      <div class="topbar">
+        <div><div class="page-title">Dhikr List</div><div class="page-sub">Manage all dhikr entries</div></div>
+        <button class="tbtn tbtn-gold" onclick="showTab('add',null)">+ Add New</button>
+      </div>
+      <div class="dtable">
+        <table>
+          <thead><tr><th>Arabic</th><th>Transliteration</th><th>Meaning</th><th>Reference</th><th>Type</th><th>Action</th></tr></thead>
+          <tbody id="dhikrTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ADD DHIKR -->
+    <div class="admin-tab" id="tab-add">
+      <div class="topbar">
+        <div><div class="page-title">Add New Dhikr</div><div class="page-sub">Add custom dhikr to the app</div></div>
+      </div>
+      <div class="form-panel">
+        <div class="form-row">
+          <div class="fg">
+            <label class="flbl">Arabic Text <span style="color:#f87171">*</span></label>
+            <input class="fi" type="text" id="newAr" placeholder="سُبْحَانَ اللَّهِ" dir="rtl" oninput="previewAr(this.value)" style="font-family:'Scheherazade New',serif;font-size:18px">
+            <div class="ar-preview" id="arPrev">Preview will appear here</div>
+          </div>
+          <div class="fg">
+            <label class="flbl">Transliteration <span style="color:#f87171">*</span></label>
+            <input class="fi" type="text" id="newRm" placeholder="SubhanAllah">
+            <div class="fg" style="margin-top:12px">
+              <label class="flbl">Reference (Hadith)</label>
+              <input class="fi" type="text" id="newRef" placeholder="Sahih Bukhari 806">
+            </div>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="fg">
+            <label class="flbl">English Meaning <span style="color:#f87171">*</span></label>
+            <input class="fi" type="text" id="newMn" placeholder="Glory be to Allah">
+          </div>
+          <div class="fg">
+            <label class="flbl">Urdu Meaning</label>
+            <input class="fi" type="text" id="newUrdu" placeholder="اللہ کی پاکی بیان کرنا" dir="rtl">
+          </div>
+        </div>
+        <div class="fg">
+          <label class="flbl">Note / Description</label>
+          <textarea class="fi fta" id="newNote" placeholder="Additional notes about this dhikr..."></textarea>
+        </div>
+        <div style="display:flex;gap:12px;align-items:center">
+          <button class="submit-btn" onclick="addDhikr()">Save Dhikr</button>
+          <span id="addMsg" style="font-size:13px;color:var(--gold);display:none">Dhikr saved successfully!</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- SESSIONS -->
+    <div class="admin-tab" id="tab-sessions">
+      <div class="topbar">
+        <div><div class="page-title">Sessions</div><div class="page-sub">All tasbeeh sessions</div></div>
+        <button class="tbtn tbtn-out" onclick="clearSessions()">Clear Sessions</button>
+      </div>
+      <div class="dtable">
+        <table>
+          <thead><tr><th>#</th><th>Dhikr</th><th>Count</th><th>Target</th><th>Date</th><th>Time</th></tr></thead>
+          <tbody id="allSessTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div class="admin-tab" id="tab-settings">
+      <div class="topbar">
+        <div><div class="page-title">Settings</div><div class="page-sub">Admin configuration</div></div>
+      </div>
+      <div class="form-panel" style="max-width:500px">
+        <div class="fg"><label class="flbl">Admin Email</label><input class="fi" id="sEmail" value="adeelas524@gmail.com"></div>
+        <div class="fg"><label class="flbl">New Password</label><input class="fi" type="password" id="sPass" placeholder="Leave blank to keep current"></div>
+        <div class="fg"><label class="flbl">App Name</label><input class="fi" id="sName" value="تسبیح - Tasbeeh"></div>
+        <button class="submit-btn" onclick="alert('Settings saved!')">Save Settings</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ADMIN CONFIG
+const ADMIN_EMAIL = 'adeelas524@gmail.com';
+const ADMIN_PASS = 'Tasbeeh@Admin2026';
+
+// DEFAULT DHIKR
+const DEFAULT_DHIKR = [
+  {id:'d1',ar:"سُبْحَانَ اللَّهِ",rm:"SubḥānAllāh",mn:"Glory be to Allah",ref:"Sahih Muslim 597",type:'default'},
+  {id:'d2',ar:"اَلْحَمْدُ لِلَّهِ",rm:"Alḥamdulillāh",mn:"All praise is for Allah",ref:"Sahih Muslim 223",type:'default'},
+  {id:'d3',ar:"اَللَّهُ أَكْبَرُ",rm:"Allāhu Akbar",mn:"Allah is the Greatest",ref:"Sahih Bukhari 806",type:'default'},
+  {id:'d4',ar:"لَا إِلٰهَ إِلَّا اللَّهُ",rm:"Lā ilāha illallāh",mn:"There is no god but Allah",ref:"Sahih Bukhari 6403",type:'default'},
+  {id:'d5',ar:"أَسْتَغْفِرُ اللَّهَ",rm:"Astaghfirullāh",mn:"I seek forgiveness from Allah",ref:"Sahih Muslim 2702",type:'default'},
+];
+
+function doLogin(){
+  const e = document.getElementById('lEmail').value.trim();
+  const p = document.getElementById('lPass').value;
+  if(e === ADMIN_EMAIL && p === ADMIN_PASS){
+    sessionStorage.setItem('tasbeeh_admin','1');
+    document.getElementById('loginScreen').style.display='none';
+    document.getElementById('adminPanel').style.display='block';
+    loadAdminData();
+  } else {
+    document.getElementById('loginErr').style.display='block';
+    setTimeout(()=>document.getElementById('loginErr').style.display='none', 3000);
+  }
+}
+
+function doLogout(){
+  sessionStorage.removeItem('tasbeeh_admin');
+  document.getElementById('loginScreen').style.display='flex';
+  document.getElementById('adminPanel').style.display='none';
+}
+
+function showTab(name, el){
+  document.querySelectorAll('.admin-tab').forEach(t=>t.classList.remove('on'));
+  document.getElementById('tab-'+name).classList.add('on');
+  document.querySelectorAll('.menu-item').forEach(m=>m.classList.remove('on'));
+  if(el) el.classList.add('on');
+  if(name==='dashboard'||name==='dhikr'||name==='sessions') loadAdminData();
+}
+
+function loadAdminData(){
+  // Stats
+  const db = JSON.parse(localStorage.getItem('tasbeeh_db')||'{}');
+  const sessions = JSON.parse(localStorage.getItem('tasbeeh_sessions')||'[]');
+  const custom = JSON.parse(localStorage.getItem('tasbeeh_custom_dhikr')||'[]');
+  document.getElementById('ad-dhikr').textContent = DEFAULT_DHIKR.length + custom.length;
+  document.getElementById('ad-tot').textContent = (db.total||0).toLocaleString();
+  document.getElementById('ad-rnd').textContent = (db.rounds||0).toLocaleString();
+  document.getElementById('ad-sess').textContent = sessions.length;
+
+  // Sessions table (recent 10)
+  const stBody = document.getElementById('sessTable');
+  const recent = sessions.slice(-10).reverse();
+  stBody.innerHTML = recent.length ? recent.map(s=>{
+    const d = new Date(s.time);
+    return `<tr><td><b>${s.dhikr}</b></td><td>${s.count}</td><td>${s.target||33}</td><td>${d.toLocaleDateString()} ${d.toLocaleTimeString()}</td></tr>`;
+  }).join('') : '<tr><td colspan="4" style="text-align:center;padding:30px;color:var(--text2)">No sessions yet</td></tr>';
+
+  // Dhikr table
+  const dBody = document.getElementById('dhikrTable');
+  const allDhikr = [...DEFAULT_DHIKR, ...custom];
+  dBody.innerHTML = allDhikr.map(d=>`
+    <tr>
+      <td style="font-family:'Scheherazade New',serif;font-size:20px;direction:rtl;color:var(--gold-l)">${d.ar}</td>
+      <td>${d.rm}</td>
+      <td>${d.mn}</td>
+      <td style="color:var(--text2);font-size:11px">${d.ref||'-'}</td>
+      <td><span class="badge ${d.type==='default'?'badge-b':'badge-g'}">${d.type==='default'?'Default':'Custom'}</span></td>
+      <td>${d.type==='custom'?`<button class="del-btn" onclick="deleteDhikr('${d.id}')">Delete</button>`:'-'}</td>
+    </tr>`).join('');
+
+  // All sessions
+  const asBody = document.getElementById('allSessTable');
+  asBody.innerHTML = sessions.length ? sessions.slice().reverse().map((s,i)=>{
+    const d = new Date(s.time);
+    return `<tr><td>${sessions.length-i}</td><td>${s.dhikr}</td><td>${s.count}</td><td>${s.target||33}</td><td>${d.toLocaleDateString()}</td><td>${d.toLocaleTimeString()}</td></tr>`;
+  }).join('') : '<tr><td colspan="6" style="text-align:center;padding:30px;color:var(--text2)">No sessions yet</td></tr>';
+}
+
+function previewAr(v){
+  document.getElementById('arPrev').textContent = v || 'Preview will appear here';
+}
+
+function addDhikr(){
+  const ar = document.getElementById('newAr').value.trim();
+  const rm = document.getElementById('newRm').value.trim();
+  const mn = document.getElementById('newMn').value.trim();
+  if(!ar||!rm||!mn){ alert('Arabic text, transliteration, and meaning are required.'); return; }
+  const custom = JSON.parse(localStorage.getItem('tasbeeh_custom_dhikr')||'[]');
+  custom.push({
+    id:'c'+Date.now(),ar,rm,mn,
+    ref: document.getElementById('newRef').value.trim(),
+    urdu: document.getElementById('newUrdu').value.trim(),
+    note: document.getElementById('newNote').value.trim(),
+    type:'custom',addedAt:new Date().toISOString()
+  });
+  localStorage.setItem('tasbeeh_custom_dhikr', JSON.stringify(custom));
+  document.getElementById('addMsg').style.display='inline';
+  setTimeout(()=>document.getElementById('addMsg').style.display='none',3000);
+  document.getElementById('newAr').value='';
+  document.getElementById('newRm').value='';
+  document.getElementById('newMn').value='';
+  document.getElementById('newRef').value='';
+  document.getElementById('newUrdu').value='';
+  document.getElementById('newNote').value='';
+  document.getElementById('arPrev').textContent='Preview will appear here';
+}
+
+function deleteDhikr(id){
+  if(!confirm('Delete this dhikr?')) return;
+  const custom = JSON.parse(localStorage.getItem('tasbeeh_custom_dhikr')||'[]');
+  localStorage.setItem('tasbeeh_custom_dhikr', JSON.stringify(custom.filter(d=>d.id!==id)));
+  loadAdminData();
+}
+
+function clearSessions(){
+  if(!confirm('Clear all session data?')) return;
+  localStorage.removeItem('tasbeeh_sessions');
+  loadAdminData();
+}
+
+function exportData(){
+  const data = {
+    db: JSON.parse(localStorage.getItem('tasbeeh_db')||'{}'),
+    sessions: JSON.parse(localStorage.getItem('tasbeeh_sessions')||'[]'),
+    custom: JSON.parse(localStorage.getItem('tasbeeh_custom_dhikr')||'[]'),
+    exported: new Date().toISOString()
+  };
+  const blob = new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'tasbeeh-data.json';
+  a.click();
+}
+
+// Auto login check
+if(sessionStorage.getItem('tasbeeh_admin')==='1'){
+  document.getElementById('loginScreen').style.display='none';
+  document.getElementById('adminPanel').style.display='block';
+  loadAdminData();
+}
+document.getElementById('lPass').addEventListener('keydown',e=>{ if(e.key==='Enter') doLogin(); });
+</script>
+</body>
+</html>
